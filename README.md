@@ -6,9 +6,18 @@
 
 [Instalação](#instalação-e-execução) · [Funcionamento](#funcionamento) · [Painel](#painel-de-dados) · [Protocolo](#protocolo-de-comunicação) · [Testes](#testes-automatizados)
 
-| Alerta de ruído alto | Calibração | Ambiente adequado |
-|---|---|---|
-| <img src="docs/alerta.gif" alt="Placa disparando o alerta e voltando ao normal" width="250"> | <img src="docs/foto_calibrando.jpg" alt="Matriz azul durante a calibração" width="280"> | <img src="docs/foto_estado_ok.jpg" alt="LED verde e display com estado OK" width="280"> |
+<table>
+  <tr>
+    <th align="center">Alerta de ruído alto</th>
+    <th align="center">Calibração</th>
+    <th align="center">Ambiente adequado</th>
+  </tr>
+  <tr>
+    <td><img src="docs/alerta.gif" alt="Placa disparando o alerta e voltando ao normal" width="260" height="260"></td>
+    <td><img src="docs/foto_calibrando.jpg" alt="Matriz azul durante a calibração" width="260" height="260"></td>
+    <td><img src="docs/foto_estado_ok.jpg" alt="LED verde e display com estado OK" width="260" height="260"></td>
+  </tr>
+</table>
 
 *Funcionamento real na BitDogLab. Vídeos completos: [alerta](docs/video_alerta.mp4) · [teste com o painel](docs/video_teste.mp4).*
 
