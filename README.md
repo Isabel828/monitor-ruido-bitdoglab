@@ -21,6 +21,7 @@ O processamento do sinal é feito na própria placa: amostragem a 8 kHz, cálcul
 ### Sumário
 
 - [Descrição do problema](#descrição-do-problema)
+- [Como o projeto resolve](#como-o-projeto-resolve)
 - [Objetivo do sistema](#objetivo-do-sistema)
 - [Tecnologias](#tecnologias)
 - [Hardware e pinagem](#hardware-e-pinagem)
@@ -42,6 +43,17 @@ O processamento do sinal é feito na própria placa: amostragem a 8 kHz, cálcul
 ### Descrição do problema
 
 O ruído excessivo em salas de aula, bibliotecas e salas de estudo prejudica a concentração, a compreensão da fala e o aprendizado, além de aumentar o esforço vocal de professores. O problema costuma passar despercebido: quem está no ambiente se acostuma ao barulho e ninguém sabe dizer em que momentos ele passou do limite nem por quanto tempo.
+
+### Como o projeto resolve
+
+| Problema | Solução |
+|---|---|
+| Ninguém percebe quando o barulho passa do limite | A matriz de LEDs e o LED RGB mostram o nível para todos na sala, em verde, amarelo ou vermelho |
+| Alarmes falsos com barulhos curtos, como uma porta batendo | Média móvel e alerta somente após 3 segundos contínuos de ruído alto |
+| Cada sala tem um nível de ruído de fundo diferente | Calibração automática do silêncio de referência ao ligar e pelo botão A |
+| Não há registro de quando e por quanto tempo houve barulho | Medições enviadas ao computador e gravadas em CSV |
+| Falta informação para tomar decisões | Painel com gráfico, tempo em cada situação, minuto mais barulhento e total de alertas |
+| Preocupação com privacidade ao usar microfone | Apenas a intensidade do som é calculada; nenhum áudio é gravado |
 
 ### Objetivo do sistema
 
