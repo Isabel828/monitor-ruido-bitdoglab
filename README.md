@@ -6,7 +6,11 @@
 
 [Instalação](#instalação-e-execução) · [Funcionamento](#funcionamento) · [Painel](#painel-de-dados) · [Protocolo](#protocolo-de-comunicação) · [Testes](#testes-automatizados)
 
-<img src="docs/painel.png" alt="Painel de dados do Monitor de Ruído" width="820">
+| Alerta de ruído alto | Calibração | Ambiente adequado |
+|---|---|---|
+| <img src="docs/alerta.gif" alt="Placa disparando o alerta e voltando ao normal" width="250"> | <img src="docs/foto_calibrando.jpg" alt="Matriz azul durante a calibração" width="280"> | <img src="docs/foto_estado_ok.jpg" alt="LED verde e display com estado OK" width="280"> |
+
+*Funcionamento real na BitDogLab. Vídeos completos: [alerta](docs/video_alerta.mp4) · [teste com o painel](docs/video_teste.mp4).*
 
 Sistema embarcado que mede continuamente o nível sonoro de uma sala com o microfone da placa BitDogLab. A placa mostra o nível na matriz de LEDs, no display OLED e no LED RGB e aciona um alarme quando o ruído permanece alto por mais de 3 segundos. As medições são enviadas pela USB para um painel em Python, que gera gráficos, o percentual de tempo em cada situação e um diagnóstico do período.
 
@@ -28,6 +32,7 @@ O processamento do sinal é feito na própria placa: amostragem a 8 kHz, cálcul
 - [Regras de alerta](#regras-de-alerta)
 - [Protocolo de comunicação](#protocolo-de-comunicação)
 - [Painel de dados](#painel-de-dados)
+- [Validação na placa](#validação-na-placa)
 - [Configuração](#configuração)
 - [Decisões de projeto](#decisões-de-projeto)
 - [Testes automatizados](#testes-automatizados)
@@ -107,6 +112,7 @@ monitor-ruido-bitdoglab/
 │   └── exemplo_aula_simulada.csv  # 10 minutos de dados simulados
 ├── docs/                      # Imagens do README
 ├── .github/workflows/ci.yml   # Integração contínua
+├── iniciar.bat                # Inicia coletor e painel no Windows
 └── requirements.txt
 ```
 
@@ -122,6 +128,13 @@ O arquivo compilado está em `firmware/bin/monitor_ruido.uf2`.
 2. Conecte o cabo USB ao computador e solte o botão.
 3. Copie `monitor_ruido.uf2` para a unidade **RPI-RP2** que aparecer.
 4. A placa reinicia, mostra **CALIBRANDO** no display e começa a medir.
+
+Com a placa já conectada e rodando um firmware feito com o Pico SDK, também é possível gravar sem apertar o BOOTSEL, usando o picotool:
+
+```bash
+picotool reboot -f -u
+picotool load -x firmware/bin/monitor_ruido.uf2
+```
 
 Para compilar a partir do código, use a extensão **Raspberry Pi Pico** do VS Code (abrindo a pasta `firmware/`) ou:
 
@@ -164,8 +177,10 @@ python painel/coletar.py --simular 600
 Em outro terminal:
 
 ```bash
-streamlit run painel/app.py
+python -m streamlit run painel/app.py
 ```
+
+No Windows, o arquivo `iniciar.bat` abre o coletor em uma janela separada e o painel no navegador com um único comando.
 
 Acesse http://localhost:8501, escolha a coleta e ative **Atualizar automaticamente** para acompanhar ao vivo.
 
@@ -191,15 +206,15 @@ Acesse http://localhost:8501, escolha a coleta e ative **Atualizar automaticamen
 | Remoção do nível contínuo | Subtrai a média da janela, eliminando a tensão de repouso do microfone |
 | Valor eficaz | RMS = raiz da média dos quadrados dos desvios |
 | Decibéis relativos | dB = 20 × log10(RMS / RMS de referência), nunca negativo |
-| Suavização | Média móvel exponencial: nível = 0,3 × medição + 0,7 × nível anterior |
+| Suavização | Média móvel exponencial: nível = 0,4 × medição + 0,6 × nível anterior |
 
 ### Regras de alerta
 
 | Situação | Nível acima da referência | LED RGB | Matriz |
 |---|---|---|---|
-| Adequado (`OK`) | abaixo de 10 dB | Verde | Barras baixas em verde |
-| Atenção (`ATENCAO`) | de 10 dB a menos de 20 dB | Amarelo | Barras até o amarelo |
-| Ruído alto (`ALTO`) | 20 dB ou mais | Vermelho | Barras até o vermelho |
+| Adequado (`OK`) | abaixo de 4 dB | Verde | Barras baixas em verde |
+| Atenção (`ATENCAO`) | de 4 dB a menos de 10 dB | Amarelo | Barras até o amarelo |
+| Ruído alto (`ALTO`) | 10 dB ou mais | Vermelho | Barras até o vermelho |
 | Alerta | ruído alto contínuo por 3 s | Pisca em vermelho | Barras até o vermelho, com buzzer |
 
 - O mesmo período de ruído contínuo conta apenas um alerta.
@@ -212,14 +227,16 @@ A placa envia texto pela USB serial, uma linha por mensagem, com campos separado
 
 | Tipo | Formato | Exemplo |
 |---|---|---|
-| Dados (a cada 0,5 s) | `DADOS;tempo_ms;nivel_db;pico_db;estado;alerta;alarme_mudo;total_alertas` | `DADOS;45500;21.3;23.0;ALTO;1;0;2` |
+| Dados (a cada 0,5 s) | `DADOS;tempo_ms;nivel_db;pico_db;estado;alerta;alarme_mudo;total_alertas` | `DADOS;45500;11.3;12.0;ALTO;1;0;2` |
 | Calibração | `EVENTO;CALIBRACAO;rms_referencia` | `EVENTO;CALIBRACAO;3.42` |
 | Novo alerta | `EVENTO;ALERTA;total_alertas` | `EVENTO;ALERTA;2` |
-| Comentário | linha iniciada por `#` | `# Monitor de Ruido BitDogLab v1.0` |
+| Comentário | linha iniciada por `#` | `# Monitor de Ruido BitDogLab v1.1` |
 
 O coletor ignora linhas incompletas ou corrompidas e grava somente as linhas `DADOS` válidas.
 
 ### Painel de dados
+
+<img src="docs/painel.png" alt="Painel de dados do Monitor de Ruído" width="820">
 
 | Indicador | Descrição |
 |---|---|
@@ -235,12 +252,27 @@ O coletor ignora linhas incompletas ou corrompidas e grava somente as linhas `DA
 
 | Indicador | Resultado |
 |---|---|
-| Nível médio | 10,8 dB |
-| Nível máximo | 32,6 dB |
-| Tempo em cada situação | 50,1% adequado · 35,5% atenção · 14,4% ruído alto |
-| Tempo com ruído alto | 1,4 min |
-| Alertas | 3 |
+| Nível médio | 5,3 dB |
+| Nível máximo | 18,0 dB |
+| Tempo em cada situação | 46,7% adequado · 37,9% atenção · 15,4% ruído alto |
+| Tempo com ruído alto | 1,5 min |
+| Alertas | 1 |
 | Minuto mais barulhento | 7 (saída para o intervalo) |
+
+### Validação na placa
+
+O firmware foi gravado e testado em uma BitDogLab (Raspberry Pi Pico W):
+
+| Verificação | Resultado |
+|---|---|
+| Calibração ao ligar | Matriz e LED azuis e mensagem CALIBRANDO no display |
+| Silêncio | Nível entre 0,1 e 0,4 dB, LED verde e estado OK |
+| Fala próxima à placa | Nível entre 4 e 8 dB e estado de atenção |
+| Ruído alto contínuo | LED vermelho piscando, buzzer intermitente e contador de alertas incrementado |
+| Retorno ao silêncio | Alerta encerrado e retorno gradual para amarelo e verde |
+| Comunicação USB | Coletor recebendo uma medição a cada 0,5 s e painel exibindo as medições reais |
+
+Os limites iniciais (10 e 20 dB) se mostraram altos para o microfone da placa: a fala normal mal passava de 5 dB. Com base nas medições reais, foram ajustados para 4 e 10 dB.
 
 ### Configuração
 
@@ -248,12 +280,13 @@ Os parâmetros ficam em `firmware/src/config.h`:
 
 | Parâmetro | Padrão | Descrição |
 |---|---|---|
-| `LIMITE_ATENCAO_DB` | 10 | Início do estado de atenção |
-| `LIMITE_ALTO_DB` | 20 | Início do estado de ruído alto |
+| `LIMITE_ATENCAO_DB` | 4 | Início do estado de atenção |
+| `LIMITE_ALTO_DB` | 10 | Início do estado de ruído alto |
 | `TEMPO_PARA_ALERTA_MS` | 3000 | Duração mínima do ruído alto para alertar |
-| `SUAVIZACAO` | 0,30 | Peso da medição nova na média móvel |
+| `SUAVIZACAO` | 0,40 | Peso da medição nova na média móvel |
 | `TEMPO_CALIBRACAO_MS` | 3000 | Duração da calibração |
 | `INTERVALO_ENVIO_MS` | 500 | Intervalo de envio e de atualização da tela |
+| `ESCALA_MAXIMA_DB` | 15 | Nível que acende a coluna inteira da matriz (3 dB por linha) |
 | `BRILHO_MATRIZ` | 24 | Brilho da matriz (0 a 255) |
 
 ### Decisões de projeto

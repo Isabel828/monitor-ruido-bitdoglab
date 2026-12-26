@@ -71,7 +71,7 @@ def linhas_simuladas(segundos: int, semente: int = 7, intervalo_ms: int = 500) -
     """Gera linhas no mesmo formato da placa, imitando uma aula:
     explicação (silêncio), atividade em grupo (conversa) e saída para o intervalo (ruído alto)."""
     rng = random.Random(semente)
-    limite_atencao, limite_alto, alerta_ms = 10.0, 20.0, 3000
+    limite_atencao, limite_alto, alerta_ms = 4.0, 10.0, 3000
     nivel = 0.0
     tempo_alto = 0
     total_alertas = 0
@@ -81,17 +81,17 @@ def linhas_simuladas(segundos: int, semente: int = 7, intervalo_ms: int = 500) -
     for i in range(passos):
         fracao = i / passos
         if fracao < 0.35:
-            base = 4 + 2 * math.sin(i / 9)            # explicação do professor
+            base = 1.5 + 1 * math.sin(i / 9)            # explicação do professor
         elif fracao < 0.70:
-            base = 13 + 3 * math.sin(i / 5)           # atividade em grupo
+            base = 6.5 + 1.5 * math.sin(i / 5)           # atividade em grupo
         elif fracao < 0.85:
-            base = 23 + 3 * math.sin(i / 4)           # saída para o intervalo
+            base = 12 + 1.5 * math.sin(i / 4)           # saída para o intervalo
         else:
-            base = 7 + 2 * math.sin(i / 7)            # retorno
+            base = 3 + 1 * math.sin(i / 7)            # retorno
         if rng.random() < 0.03:
-            base += rng.uniform(8, 15)                # porta batendo, cadeira arrastando
-        medido = max(0.0, base + rng.gauss(0, 1.5))
-        nivel = 0.3 * medido + 0.7 * nivel
+            base += rng.uniform(4, 8)                # porta batendo, cadeira arrastando
+        medido = max(0.0, base + rng.gauss(0, 0.8))
+        nivel = 0.4 * medido + 0.6 * nivel
         pico = max(pico, nivel)
         estado = "ALTO" if nivel >= limite_alto else "ATENCAO" if nivel >= limite_atencao else "OK"
         if estado == "ALTO":

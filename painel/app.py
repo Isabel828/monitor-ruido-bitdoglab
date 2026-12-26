@@ -14,7 +14,7 @@ import streamlit as st
 from analise import ORDEM_ESTADOS, carregar, minuto_mais_barulhento, por_minuto, resumo
 
 PASTA_DADOS = Path(__file__).resolve().parent.parent / "dados"
-LIMITE_ATENCAO, LIMITE_ALTO = 10, 20
+LIMITE_ATENCAO, LIMITE_ALTO = 4, 10
 CORES = {"OK": "#2e7d32", "ATENCAO": "#f9a825", "ALTO": "#c62828"}
 NOMES = {"OK": "Adequado", "ATENCAO": "Atenção", "ALTO": "Ruído alto"}
 
@@ -30,7 +30,8 @@ if not arquivos:
 
 with st.sidebar:
     escolhido = st.selectbox("Coleta", arquivos, format_func=lambda p: p.name)
-    ao_vivo = st.toggle("Atualizar automaticamente", value=False,
+    gravando_agora = time.time() - escolhido.stat().st_mtime < 10
+    ao_vivo = st.toggle("Atualizar automaticamente", value=gravando_agora,
                         help="Use enquanto o coletor estiver gravando a coleta selecionada.")
     st.markdown(f"**Limites**  \nAtenção: {LIMITE_ATENCAO} dB  \nRuído alto: {LIMITE_ALTO} dB")
 
@@ -88,7 +89,7 @@ st.markdown(
     f"- O ambiente ficou **acima do limite de atenção em {acima:.1f}%** do tempo "
     f"e com **ruído alto em {r['percentual_estado']['ALTO']:.1f}%**.\n"
     f"- O minuto mais barulhento foi o **{pior}**.\n"
-    f"- Foram registrados **{r['total_alertas']} alertas** de ruído alto contínuo (3 s ou mais)."
+    f"- Alertas de ruído alto contínuo (3 s ou mais): **{r['total_alertas']}**."
 )
 
 st.download_button("Baixar medições (CSV)", df.drop(columns=["minutos", "situacao"]).to_csv(sep=";", index=False).encode("utf-8-sig"),

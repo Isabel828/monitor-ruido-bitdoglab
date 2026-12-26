@@ -18,13 +18,13 @@
 // ===== Medição =====
 #define TAXA_AMOSTRAGEM_HZ  8000  // Amostras por segundo do microfone
 #define JANELA_MS           100   // Duração de cada medição
-#define SUAVIZACAO          0.30f // Peso da medição nova na média móvel (0 a 1)
+#define SUAVIZACAO          0.40f // Peso da medição nova na média móvel (0 a 1)
 #define TEMPO_CALIBRACAO_MS 3000  // Calibração automática ao ligar
 
 // ===== Limites (dB acima do silêncio de referência) =====
-#define LIMITE_ATENCAO_DB   10.0f // A partir daqui: atenção (amarelo)
-#define LIMITE_ALTO_DB      20.0f // A partir daqui: ruído alto (vermelho)
-#define ESCALA_MAXIMA_DB    30.0f // Valor que acende a coluna inteira da matriz
+#define LIMITE_ATENCAO_DB   4.0f  // A partir daqui: atenção (amarelo)
+#define LIMITE_ALTO_DB      10.0f // A partir daqui: ruído alto (vermelho)
+#define ESCALA_MAXIMA_DB    15.0f // Valor que acende a coluna inteira da matriz
 #define TEMPO_PARA_ALERTA_MS 3000 // Ruído alto contínuo necessário para alarmar
 
 // ===== Saída =====

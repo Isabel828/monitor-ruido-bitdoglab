@@ -82,6 +82,7 @@ static void calibrar(void) {
     oled_texto(0, 0, "CALIBRANDO", 2);
     oled_texto(0, 28, "Fique em silencio", 1);
     oled_texto(0, 40, "por 3 segundos...", 1);
+    oled_texto(0, 56, "Firmware v1.1", 1);
     oled_atualizar();
 
     const int janelas = TEMPO_CALIBRACAO_MS / JANELA_MS;
@@ -129,7 +130,7 @@ int main(void) {
 
     monitor_iniciar(&monitor, LIMITE_ATENCAO_DB, LIMITE_ALTO_DB, SUAVIZACAO, TEMPO_PARA_ALERTA_MS);
 
-    printf("# Monitor de Ruido BitDogLab v1.0\n");
+    printf("# Monitor de Ruido BitDogLab v1.1\n");
     printf("# DADOS;tempo_ms;nivel_db;pico_db;estado;alerta;alarme_mudo;total_alertas\n");
     calibrar();
 
@@ -164,7 +165,7 @@ int main(void) {
 
             for (int i = 0; i < 4; i++) historico[i] = historico[i + 1];
             historico[4] = monitor.nivel_db;
-            matriz_grafico(historico, ESCALA_MAXIMA_DB);
+            matriz_grafico(historico, ESCALA_MAXIMA_DB, LIMITE_ATENCAO_DB, LIMITE_ALTO_DB);
             matriz_enviar();
             atualizar_display();
 

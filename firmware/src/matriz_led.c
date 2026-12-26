@@ -39,7 +39,9 @@ void matriz_preencher(uint8_t r, uint8_t g, uint8_t b) {
     for (int i = 0; i < TOTAL_LEDS; i++) pixels[i] = c;
 }
 
-void matriz_grafico(const float historico_db[5], float escala_maxima_db) {
+void matriz_grafico(const float historico_db[5], float escala_maxima_db,
+                    float limite_atencao_db, float limite_alto_db) {
+    const float passo = escala_maxima_db / 5.0f;
     matriz_preencher(0, 0, 0);
     for (int x = 0; x < 5; x++) {
         float proporcao = historico_db[x] / escala_maxima_db;
@@ -49,10 +51,11 @@ void matriz_grafico(const float historico_db[5], float escala_maxima_db) {
 
         for (int h = 0; h < altura; h++) {
             int y = 4 - h;  // Desenha de baixo para cima
+            float topo_da_linha = (h + 1) * passo;
             uint32_t c;
-            if (h <= 1) c = cor(0, 255, 0);         // Verde
-            else if (h <= 3) c = cor(255, 180, 0);  // Amarelo
-            else c = cor(255, 0, 0);                // Vermelho
+            if (topo_da_linha > limite_alto_db) c = cor(255, 0, 0);           // Vermelho
+            else if (topo_da_linha > limite_atencao_db) c = cor(255, 180, 0);  // Amarelo
+            else c = cor(0, 255, 0);                                           // Verde
             pixels[indice(x, y)] = c;
         }
     }

@@ -36,7 +36,7 @@ target_link_libraries(monitor_ruido
 target_compile_options(monitor_ruido PRIVATE -Wall -Wextra)
 
 pico_set_program_name(monitor_ruido "Monitor de Ruido BitDogLab")
-pico_set_program_version(monitor_ruido "1.0")
+pico_set_program_version(monitor_ruido "1.1")
 
 pico_enable_stdio_usb(monitor_ruido 1)
 pico_enable_stdio_uart(monitor_ruido 0)
