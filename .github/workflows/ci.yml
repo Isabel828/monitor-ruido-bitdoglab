@@ -1,0 +1,42 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  firmware:
+    name: Firmware (compilação e testes da lógica)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Instalar toolchain ARM
+        run: sudo apt-get update && sudo apt-get install -y gcc-arm-none-eabi libnewlib-arm-none-eabi libstdc++-arm-none-eabi-newlib cmake
+      - name: Baixar o Pico SDK
+        run: |
+          git clone --depth 1 --branch 2.1.1 https://github.com/raspberrypi/pico-sdk.git $HOME/pico-sdk
+          cd $HOME/pico-sdk && git submodule update --init --depth 1 lib/tinyusb lib/cyw43-driver lib/lwip
+      - name: Testes da lógica de medição (no computador)
+        run: |
+          gcc -Wall -Wextra -Werror -Ifirmware/src firmware/tests/teste_nivel_sonoro.c firmware/src/nivel_sonoro.c -lm -o teste
+          ./teste
+      - name: Compilar firmware
+        run: |
+          cmake -S firmware -B firmware/build -DPICO_SDK_PATH=$HOME/pico-sdk
+          cmake --build firmware/build -j 4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: monitor_ruido-uf2
+          path: firmware/build/monitor_ruido.uf2
+
+  painel:
+    name: Painel (testes Python)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - run: python -m pytest painel/tests -v

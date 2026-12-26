@@ -1,0 +1,8 @@
+firmware/build/
+__pycache__/
+.pytest_cache/
+dados/medicoes_*.csv
+*.uf2
+.venv/
+venv/
+!firmware/bin/*.uf2
